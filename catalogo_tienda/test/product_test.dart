@@ -14,6 +14,11 @@ void main() {
     expect(product.ratingCount, 12);
   });
 
+  test('defaults a missing rating count to zero', () {
+    final product = Product.fromJson({'id': 1, 'rating': {}});
+
+    expect(product.ratingCount, 0);
+  });
 }
 
 Map<String, dynamic> _productJson({required num? ratingCount}) => {
