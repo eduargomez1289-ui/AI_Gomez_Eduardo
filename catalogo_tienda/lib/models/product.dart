@@ -32,7 +32,7 @@ class Product {
       category: (json['category'] as String?) ?? 'General',
       image: (json['image'] as String?) ?? '',
       rating: (ratingMap?['rate'] as num?)?.toDouble() ?? 0.0,
-      ratingCount: (ratingMap?['count'] as int?) ?? 0,
+      ratingCount: (ratingMap?['count'] as num?)?.toInt() ?? 0,
     );
   }
 
