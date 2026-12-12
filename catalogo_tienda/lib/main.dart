@@ -4,7 +4,7 @@ import 'services/preferences_service.dart';
 import 'services/theme_controller.dart';
 
 Future<void> main() async {
-  // Necesario antes de usar plugins asíncronos (como shared_preferences) en main
+  // Necesario antes de usar plugins asíncronos en main
   WidgetsFlutterBinding.ensureInitialized();
 
   // Carga el tema guardado antes de dibujar la app para evitar parpadeos
