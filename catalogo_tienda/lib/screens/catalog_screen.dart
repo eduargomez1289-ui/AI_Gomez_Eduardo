@@ -24,11 +24,31 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   final ApiService _apiService = ApiService();
   late Future<List<Product>> _productsFuture;
+  Set<int> _favoriteIds = {};
+  bool _onlyFavorites = false;
 
   @override
   void initState() {
     super.initState();
     _productsFuture = _apiService.fetchProducts();
+    _loadFavorites();
+  }
+
+  Future<void> _loadFavorites() async {
+    final saved = await widget.prefsService.loadFavoriteIds();
+    if (!mounted) return;
+    setState(() => _favoriteIds = saved);
+  }
+
+  Future<void> _toggleFavorite(int productId) async {
+    setState(() {
+      if (_favoriteIds.contains(productId)) {
+        _favoriteIds.remove(productId);
+      } else {
+        _favoriteIds.add(productId);
+      }
+    });
+    await widget.prefsService.saveFavoriteIds(_favoriteIds);
   }
 
   void _retryFetch() {
@@ -44,6 +64,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
         title: const Text('Catálogo de Tienda'),
         actions: [
           IconButton(
+            tooltip: 'Filtrar favoritos',
+            icon: Icon(
+              _onlyFavorites ? Icons.favorite : Icons.favorite_border,
+            ),
+            onPressed: () {
+              setState(() => _onlyFavorites = !_onlyFavorites);
+            },
+          ),
+          IconButton(
             tooltip: 'Ajustes y solicitud',
             icon: const Icon(Icons.tune),
             onPressed: () {
@@ -52,7 +81,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 MaterialPageRoute<void>(
                   builder: (_) => SettingsScreen(
                     themeController: widget.themeController,
-                    favoritesCount: 0,
+                    favoritesCount: _favoriteIds.length,
                   ),
                 ),
               );
@@ -92,8 +121,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
             );
           }
 
-          final products = snapshot.data ?? [];
-          if (products.isEmpty) {
+          final allProducts = snapshot.data ?? [];
+          final visibleProducts = _onlyFavorites
+              ? allProducts.where((p) => _favoriteIds.contains(p.id)).toList()
+              : allProducts;
+
+          if (visibleProducts.isEmpty) {
             return const Center(
               child: Text('No hay productos para mostrar.'),
             );
@@ -101,21 +134,22 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
           return ListView.builder(
             padding: const EdgeInsets.all(12),
-            itemCount: products.length,
+            itemCount: visibleProducts.length,
             itemBuilder: (context, index) {
-              final product = products[index];
+              final product = visibleProducts[index];
+              final isFav = _favoriteIds.contains(product.id);
               return ProductCard(
                 product: product,
-                isFavorite: false,
-                onToggleFavorite: () {},
+                isFavorite: isFav,
+                onToggleFavorite: () => _toggleFavorite(product.id),
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute<void>(
                       builder: (_) => ProductDetailScreen(
                         product: product,
-                        isFavorite: false,
-                        onToggleFavorite: () {},
+                        isFavorite: isFav,
+                        onToggleFavorite: () => _toggleFavorite(product.id),
                       ),
                     ),
                   );
