@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'preferences_service.dart';
 
 // Controla el tema actual de la app y avisa a MaterialApp cuando cambia

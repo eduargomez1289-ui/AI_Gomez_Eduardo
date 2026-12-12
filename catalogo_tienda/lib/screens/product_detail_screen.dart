@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/product.dart';
 
 // Pantalla 2: muestra toda la información del producto seleccionado

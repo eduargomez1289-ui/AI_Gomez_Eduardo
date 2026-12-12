@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/product.dart';
 
 // Tarjeta reutilizable para mostrar cada producto dentro de la lista

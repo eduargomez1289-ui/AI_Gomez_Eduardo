@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'screens/catalog_screen.dart';
 import 'services/preferences_service.dart';
 import 'services/theme_controller.dart';
