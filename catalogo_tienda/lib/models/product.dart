@@ -22,7 +22,7 @@ class Product {
 
   // Convierte el JSON de la API en un objeto Product de Dart
   factory Product.fromJson(Map<String, dynamic> json) {
-    final ratingMap = json['rating'] as Map<String, dynamic>?;
+    final ratingMap = (json['rating'] as Map?)?.cast<String, dynamic>();
     return Product(
       id: json['id'] as int,
       title: (json['title'] as String?) ?? 'Sin título',
@@ -32,7 +32,7 @@ class Product {
       category: (json['category'] as String?) ?? 'General',
       image: (json['image'] as String?) ?? '',
       rating: (ratingMap?['rate'] as num?)?.toDouble() ?? 0.0,
-      ratingCount: (ratingMap?['count'] as int?) ?? 0,
+      ratingCount: (ratingMap?['count'] as num?)?.toInt() ?? 0,
     );
   }
 
