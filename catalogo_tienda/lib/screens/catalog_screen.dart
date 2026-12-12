@@ -7,6 +7,7 @@ import '../widgets/product_card.dart';
 import 'product_detail_screen.dart';
 import 'settings_screen.dart';
 
+// Pantalla 1 (Inicio): lista de productos, favoritos y navegación
 class CatalogScreen extends StatefulWidget {
   final ThemeController themeController;
   final PreferencesService prefsService;
@@ -30,16 +31,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
   @override
   void initState() {
     super.initState();
+    // Lanza la petición a la API y carga los favoritos guardados al abrir
     _productsFuture = _apiService.fetchProducts();
     _loadFavorites();
   }
 
   Future<void> _loadFavorites() async {
     final saved = await widget.prefsService.loadFavoriteIds();
-    if (!mounted) return;
+    if (!mounted) return; // Evita actualizar estado si la pantalla ya se cerró
     setState(() => _favoriteIds = saved);
   }
 
+  // Agrega o quita el ID del producto y lo guarda en shared_preferences
   Future<void> _toggleFavorite(int productId) async {
     setState(() {
       if (_favoriteIds.contains(productId)) {
@@ -51,6 +54,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     await widget.prefsService.saveFavoriteIds(_favoriteIds);
   }
 
+  // Vuelve a pedir los datos a la API cuando el usuario presiona "Reintentar"
   void _retryFetch() {
     setState(() {
       _productsFuture = _apiService.fetchProducts();
@@ -63,6 +67,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       appBar: AppBar(
         title: const Text('Catálogo de Tienda'),
         actions: [
+          // Botón para ver todos los productos o solo los favoritos
           IconButton(
             tooltip: 'Filtrar favoritos',
             icon: Icon(
@@ -72,6 +77,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               setState(() => _onlyFavorites = !_onlyFavorites);
             },
           ),
+          // Botón para abrir la pantalla de ajustes y formulario
           IconButton(
             tooltip: 'Ajustes y solicitud',
             icon: const Icon(Icons.tune),
@@ -89,13 +95,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ),
         ],
       ),
+      // FutureBuilder maneja los 3 estados: cargando, error y datos listos
       body: FutureBuilder<List<Product>>(
         future: _productsFuture,
         builder: (context, snapshot) {
+          // Estado de carga
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
+          // Estado de error con botón de reintento
           if (snapshot.hasError) {
             return Center(
               child: Padding(
@@ -121,6 +130,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             );
           }
 
+          // Aplica el filtro de favoritos si está activado
           final allProducts = snapshot.data ?? [];
           final visibleProducts = _onlyFavorites
               ? allProducts.where((p) => _favoriteIds.contains(p.id)).toList()
@@ -132,6 +142,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             );
           }
 
+          // Lista dinámica construida bajo demanda
           return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: visibleProducts.length,
@@ -143,6 +154,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 isFavorite: isFav,
                 onToggleFavorite: () => _toggleFavorite(product.id),
                 onTap: () {
+                  // Navega al detalle pasando el objeto producto por parámetro
                   Navigator.push(
                     context,
                     MaterialPageRoute<void>(

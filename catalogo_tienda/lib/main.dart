@@ -1,71 +1,68 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'screens/catalog_screen.dart';
+import 'services/preferences_service.dart';
+import 'services/theme_controller.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  // Necesario antes de usar plugins asíncronos (como shared_preferences) en main
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Carga el tema guardado antes de dibujar la app para evitar parpadeos
+  final prefsService = PreferencesService();
+  final isDark = await prefsService.loadIsDarkMode();
+  final themeController = ThemeController(
+    prefsService,
+    initialMode: isDark ? ThemeMode.dark : ThemeMode.light,
+  );
+
+  runApp(
+    StoreCatalogApp(
+      themeController: themeController,
+      prefsService: prefsService,
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class StoreCatalogApp extends StatelessWidget {
+  final ThemeController themeController;
+  final PreferencesService prefsService;
+
+  const StoreCatalogApp({
+    super.key,
+    required this.themeController,
+    required this.prefsService,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    
-    return Scaffold(
-      appBar: AppBar(
-       
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        
-        title: Text(widget.title),
-      ),
-      body: Center(
-        
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+    // Reconstruye MaterialApp cada vez que ThemeController cambia entre claro y oscuro
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeController,
+      builder: (context, currentMode, child) {
+        return MaterialApp(
+          title: 'Catálogo de Tienda',
+          debugShowCheckedModeBanner: false,
+          themeMode: currentMode,
+          theme: ThemeData(
+            useMaterial3: true,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: Colors.teal,
+              brightness: Brightness.light,
             ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+          ),
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: Colors.teal,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: CatalogScreen(
+            themeController: themeController,
+            prefsService: prefsService,
+          ),
+        );
+      },
     );
   }
 }
