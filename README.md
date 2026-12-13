@@ -13,16 +13,14 @@ Aplicación móvil desarrollada en Flutter que consume el catálogo de **Fake St
 | **Asignatura** | Programación para Dispositivos Móviles (Programación IV) |
 | **Docente** | Gregorio Cruz |
 | **Institución** | Universidad Ecotec |
-| **Colaboradores** | [@MTDEV2312](https://github.com/MTDEV2312), `[@jaime-valencia20]` (https://github.com/jaime-valencia20) |
+| **Colaboradores** | [@MTDEV2312](https://github.com/MTDEV2312), [@jaime-valencia20](https://github.com/jaime-valencia20)|
 
 ---
 
 ## Capturas de pantalla
-
-| Catálogo (Modo Claro) | Catálogo (Modo Oscuro) | Detalle del Producto | 
-
-| [screenshots/tema_claro.png] | [screenshots/tema_oscuro.png] | [screenshots/descripcion_producto.png] |  |
-
+| Catálogo (Modo Claro) | Catálogo (Modo Oscuro) | Detalle del Producto |
+| :---: | :---: | :---: |
+| [catalogo_tienda/screenshots/tema_claro.png] | [catalogo_tienda/screenshots/tema_oscuro.png] | [catalogo_tienda/screenshots/descripcion_producto.png] |
 ---
 
 ## Funcionalidades implementadas
@@ -162,4 +160,4 @@ Todo el código fue revisado, integrado, probado y comprendido. Las revisiones d
 
 ## Enlaces al APK / Video demo
 
-- **APK:** (https://github.com/eduargomez1289-ui/AI_Gomez_Eduardo/releases/tag/v1.0.0)
+- [Descargar APK v1.0.0](https://github.com/eduargomez1289-ui/AI_Gomez_Eduardo/releases/tag/v1.0.0)
